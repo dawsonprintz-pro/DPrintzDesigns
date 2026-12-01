@@ -1,0 +1,70 @@
+# Settings for the website editor at /admin.
+# It needs the site to be on GitHub + Netlify with Identity and Git Gateway turned on.
+backend:
+  name: git-gateway
+  branch: main
+
+# Lets the editor work on your own computer with "npx decap-server" (optional).
+local_backend: true
+
+site_url: https://dprintzdesigns.com
+display_url: https://dprintzdesigns.com
+
+# Where general uploads go (project photos are stored next to each project instead).
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: projects
+    label: Projects
+    label_singular: Project
+    folder: src/content/projects
+    path: "{{slug}}/index"
+    create: true
+    slug: "{{slug}}"
+    media_folder: ""
+    public_folder: ""
+    summary: "{{year}}  ·  {{title}}"
+    sortable_fields: ["year", "title"]
+    fields:
+      - { label: "Project name", name: title, widget: string }
+      - { label: "Year", name: year, widget: string, hint: "e.g. 2025" }
+      - { label: "Location", name: location, widget: string, required: false }
+      - { label: "Type", name: type, widget: string, required: false, hint: "e.g. Residential, Civic, Interior, Competition" }
+      - { label: "Status", name: status, widget: string, required: false, hint: "e.g. Built, Concept, Academic studio" }
+      - { label: "One-line summary", name: summary, widget: text, hint: "Shown in the project index and at the top of the project page." }
+      - { label: "Cover image", name: cover, widget: image }
+      - { label: "Cover image description", name: coverAlt, widget: string, required: false, hint: "Describes the image for screen readers." }
+      - label: "Gallery images"
+        name: gallery
+        widget: list
+        required: false
+        fields:
+          - { label: Image, name: image, widget: image }
+          - { label: Caption, name: caption, widget: string, required: false }
+      - { label: "Show on home page", name: featured, widget: boolean, default: false, required: false }
+      - { label: "Sort order (same year)", name: order, widget: number, default: 0, value_type: int, required: false }
+      - { label: "Hide this project (draft)", name: draft, widget: boolean, default: false, required: false }
+      - { label: "Project description", name: body, widget: markdown }
+
+  - name: pages
+    label: Site settings and pages
+    files:
+      - name: site
+        label: Site settings (name, tagline, email)
+        file: src/data/site.json
+        fields:
+          - { label: "Your name", name: name, widget: string }
+          - { label: "Studio / brand name", name: brand, widget: string }
+          - { label: "Home page headline", name: tagline, widget: text }
+          - { label: "Home page intro", name: intro, widget: text, required: false }
+          - { label: "Contact email", name: email, widget: string }
+          - { label: "Location", name: location, widget: string, required: false }
+          - { label: "Instagram link", name: instagram, widget: string, required: false }
+          - { label: "LinkedIn link", name: linkedin, widget: string, required: false }
+      - name: about
+        label: About page
+        file: src/data/about.md
+        fields:
+          - { label: "Heading", name: heading, widget: string }
+          - { label: "About text", name: body, widget: markdown }

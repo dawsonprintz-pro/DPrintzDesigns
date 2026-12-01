@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import site from '../data/site.json';
+import { getProjects } from '../data/projects';
+
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.featured);
+const selected = (featured.length ? featured : projects).slice(0, 6);
+const hero = selected[0];
+---
+<Base>
+  <section class="intro wrap">
+    <p class="eyebrow">{site.name}{site.location && ` · ${site.location}`}</p>
+    <h1>{site.tagline}</h1>
+    {site.intro && <p class="lead muted">{site.intro}</p>}
+  </section>
+
+  {hero && (
+    <a href={`/projects/${hero.id}/`} class="hero wrap">
+      <Image src={hero.data.cover} alt={hero.data.coverAlt ?? hero.data.title} widths={[800, 1400, 2000]} sizes="100vw" loading="eager" />
+      <span class="caption muted">{hero.data.title}, {hero.data.year}</span>
+    </a>
+  )}
+
+  <section class="wrap selected">
+    <div class="head">
+      <h2>Selected work</h2>
+      <a href="/projects/" class="button">All projects</a>
+    </div>
+    <div class="grid">
+      {selected.map((p, i) => <ProjectCard project={p} eager={i < 2} />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { padding-top: clamp(3rem, 10vw, 8rem); padding-bottom: clamp(2rem, 5vw, 4rem); }
+  .intro h1 { max-width: 18ch; }
+  .lead { max-width: 56ch; font-size: 1.1rem; }
+  .hero { display: block; }
+  .hero :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .caption { display: block; font-size: 0.85rem; margin-top: 0.6rem; }
+  .selected { margin-top: clamp(4rem, 8vw, 7rem); }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .head h2 { margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem); }
+</style>

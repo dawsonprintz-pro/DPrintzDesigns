@@ -1,0 +1,76 @@
+---
+import '../styles/global.css';
+import site from '../data/site.json';
+
+interface Props { title?: string; description?: string; image?: string; }
+const { title, description = site.tagline, image } = Astro.props;
+const fullTitle = title ? `${title} | ${site.brand}` : `${site.brand} | ${site.name}`;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/projects/', label: 'Projects' },
+  { href: '/about/', label: 'About' },
+  { href: '/about/#contact', label: 'Contact' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <!-- Handles the email invite link for the website editor (/admin). -->
+    <script is:inline>
+      if (/(invite|recovery|confirmation|email_change)_token=/.test(location.hash)) {
+        var s = document.createElement('script');
+        s.src = 'https://identity.netlify.com/v1/netlify-identity-widget.js';
+        s.onload = function () {
+          window.netlifyIdentity.on('login', function () { location.href = '/admin/'; });
+          window.netlifyIdentity.init();
+        };
+        document.head.appendChild(s);
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a href="/" class="logo">{site.brand}</a>
+        <nav>
+          {nav.map((item) => (
+            <a href={item.href} class={path.startsWith(item.href.split('#')[0]) && !item.href.includes('#') ? 'active' : ''}>{item.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap bar">
+        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span class="links">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          {site.instagram && <a href={site.instagram}>Instagram</a>}
+          {site.linkedin && <a href={site.linkedin}>LinkedIn</a>}
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--color-bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--color-line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 64px; flex-wrap: wrap; }
+  .logo { font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.9rem; }
+  nav { display: flex; gap: clamp(1rem, 3vw, 2rem); font-size: 0.9rem; }
+  nav a { color: var(--color-muted); transition: color 0.2s; }
+  nav a:hover, nav a.active { color: var(--color-text); }
+  main { min-height: 70vh; }
+  .site-footer { border-top: 1px solid var(--color-line); margin-top: 6rem; font-size: 0.85rem; color: var(--color-muted); }
+  .links { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+  .links a:hover { color: var(--color-text); }
+</style>
