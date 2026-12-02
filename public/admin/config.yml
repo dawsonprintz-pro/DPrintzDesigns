@@ -1,7 +1,9 @@
 # Settings for the website editor at /admin.
-# It needs the site to be on GitHub + Netlify with Identity and Git Gateway turned on.
+# You log in with your GitHub account. Netlify handles the login
+# (Netlify > Access & security > OAuth > GitHub provider must be set up once).
 backend:
-  name: git-gateway
+  name: github
+  repo: dawsonprintz-pro/DPrintzDesigns
   branch: main
 
 # Lets the editor work on your own computer with "npx decap-server" (optional).

@@ -29,14 +29,17 @@ Once the site is on GitHub + Netlify, you can do all of this from a web editor a
 
 ## Website editor (/admin)
 
-Uses [Decap CMS](https://decapcms.org). It works only after:
+Uses [Decap CMS](https://decapcms.org). You log in with your GitHub account.
+One-time setup:
 
-1. This code is in a GitHub repository connected to a Netlify site.
-2. In Netlify: **Site configuration → Identity → Enable Identity**.
-3. Under Identity: set **Registration** to *Invite only*, then **Services → Git Gateway → Enable**.
-4. **Identity → Invite users**, invite your own email, and accept the email invite.
+1. On GitHub: Settings → Developer settings → OAuth Apps → New OAuth App.
+   Homepage URL `https://dprintzdesigns.com`, callback URL `https://api.netlify.com/auth/done`.
+   Copy the Client ID and generate a Client secret.
+2. On Netlify: your project → Project configuration → Access & security → OAuth →
+   Install provider → GitHub, and paste the Client ID and secret.
 
-Then visit `/admin`, log in, and edit projects, pages, and settings.
+Then visit `/admin`, click "Login with GitHub", and edit works, pages and settings.
+Each Publish saves to GitHub and Netlify rebuilds the site in about a minute.
 
 ## Running it on a computer (optional)
 
