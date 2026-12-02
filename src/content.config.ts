@@ -1,23 +1,25 @@
-// This file describes what information each project has.
+// This file describes what information each work (project) has.
 // You normally never need to touch it.
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const projects = defineCollection({
-  // Every folder inside src/content/projects that has an index.md is a project.
+const works = defineCollection({
+  // Every folder inside src/content/works that has an index.md is one work.
   loader: glob({
     pattern: '*/index.md',
-    base: './src/content/projects',
+    base: './src/content/works',
     generateId: ({ entry }) => entry.split('/')[0],
   }),
   schema: ({ image }) =>
     z.object({
+      number: z.number(),
       title: z.string(),
       year: z.coerce.string(),
+      date: z.string().optional(),
       location: z.string().optional(),
       type: z.string().optional(),
-      status: z.string().optional(),
+      course: z.string().optional(),
       summary: z.string(),
       cover: image(),
       coverAlt: z.string().optional(),
@@ -26,9 +28,8 @@ const projects = defineCollection({
         .optional()
         .default([]),
       featured: z.boolean().optional().default(false),
-      order: z.number().optional().default(0),
       draft: z.boolean().optional().default(false),
     }),
 });
 
-export const collections = { projects };
+export const collections = { works };

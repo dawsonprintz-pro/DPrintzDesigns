@@ -15,23 +15,25 @@ media_folder: public/uploads
 public_folder: /uploads
 
 collections:
-  - name: projects
-    label: Projects
-    label_singular: Project
-    folder: src/content/projects
+  - name: works
+    label: Works
+    label_singular: Work
+    folder: src/content/works
     path: "{{slug}}/index"
     create: true
     slug: "{{slug}}"
     media_folder: ""
     public_folder: ""
-    summary: "{{year}}  ·  {{title}}"
-    sortable_fields: ["year", "title"]
+    summary: "{{number}}  ·  {{title}}  ·  {{year}}"
+    sortable_fields: ["number", "year", "title"]
     fields:
+      - { label: "Catalog number", name: number, widget: number, value_type: int, hint: "Sets the order in the Works index: 1, 2, 3..." }
       - { label: "Project name", name: title, widget: string }
       - { label: "Year", name: year, widget: string, hint: "e.g. 2025" }
+      - { label: "Date / semester", name: date, widget: string, required: false, hint: "e.g. Year Three, April 2025" }
       - { label: "Location", name: location, widget: string, required: false }
       - { label: "Type", name: type, widget: string, required: false, hint: "e.g. Residential, Civic, Interior, Competition" }
-      - { label: "Status", name: status, widget: string, required: false, hint: "e.g. Built, Concept, Academic studio" }
+      - { label: "Course", name: course, widget: string, required: false, hint: "e.g. ARCH 3553 Design Studio: Architecture I" }
       - { label: "One-line summary", name: summary, widget: text, hint: "Shown in the project index and at the top of the project page." }
       - { label: "Cover image", name: cover, widget: image }
       - { label: "Cover image description", name: coverAlt, widget: string, required: false, hint: "Describes the image for screen readers." }
@@ -42,8 +44,7 @@ collections:
         fields:
           - { label: Image, name: image, widget: image }
           - { label: Caption, name: caption, widget: string, required: false }
-      - { label: "Show on home page", name: featured, widget: boolean, default: false, required: false }
-      - { label: "Sort order (same year)", name: order, widget: number, default: 0, value_type: int, required: false }
+      - { label: "Show in home page slideshow", name: featured, widget: boolean, default: false, required: false }
       - { label: "Hide this project (draft)", name: draft, widget: boolean, default: false, required: false }
       - { label: "Project description", name: body, widget: markdown }
 
@@ -62,6 +63,7 @@ collections:
           - { label: "Location", name: location, widget: string, required: false }
           - { label: "Instagram link", name: instagram, widget: string, required: false }
           - { label: "LinkedIn link", name: linkedin, widget: string, required: false }
+          - { label: "Handshake link", name: handshake, widget: string, required: false }
       - name: about
         label: About page
         file: src/data/about.md

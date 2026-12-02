@@ -9,17 +9,17 @@ Built with [Astro](https://astro.build). Hosted on Netlify. Domain: dprintzdesig
 | Your name, headline, email, social links | `src/data/site.json` |
 | About page text | `src/data/about.md` |
 | Colors, fonts, page width | top of `src/styles/global.css` |
-| Projects | `src/content/projects/` (one folder per project) |
+| Projects | `src/content/works/` (one folder per project) |
 
 ## Adding a project
 
-1. Copy one of the folders in `src/content/projects/`, for example `placeholder-lakeside-house`.
+1. Copy one of the folders in `src/content/works/`, for example `between-garden-and-sky`.
 2. Rename the copy. The folder name becomes the web address, so use lowercase and dashes:
    `riverside-studio` becomes `dprintzdesigns.com/projects/riverside-studio/`.
 3. Put your photos in the folder. Replace `cover.jpg` and the `image-1.jpg`… files.
 4. Open `index.md` and edit the text between the `---` lines (title, year, location, etc.)
    and the description below them.
-5. The project appears automatically on the Projects page, newest year first.
+5. The project appears automatically on the Works page, newest year first.
    Set `featured: true` to also show it on the home page. Set `draft: true` to hide it.
 
 Delete the three `placeholder-…` folders once you have real projects.

@@ -2,6 +2,12 @@
 heading: About
 ---
 
-PLACEHOLDER: This is your About page. Tell visitors who you are, where you studied or work, and what kind of projects interest you.
+As a student at the University of Texas at Arlington School of Architecture, I am deeply passionate about residential design and parametric experimental architecture. The idea of how a space, designed by one individual, can create lasting, meaningful experiences for others has always been a strong contributing factor to my love of design. With a hands-on approach and an appreciation for tangible craftsmanship, I am always seeking to create architecture that resonates emotionally and physically with its occupants.
 
-A second paragraph could cover your design approach, the tools you use (hand drawing, Rhino, Revit, model making), or what you are looking for next.
+## Experience
+
+Student Fablab worker, Arlington, TX. September 2025 to present.
+
+## Tools
+
+Rhino, Grasshopper, Illustrator, Photoshop, Lightroom, InDesign, Lumion, Revit, AutoCAD, SketchUp.

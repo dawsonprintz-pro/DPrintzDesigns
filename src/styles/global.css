@@ -3,49 +3,36 @@
    Change the values below to restyle the whole site.
    ========================================================= */
 :root {
-  --color-bg: #fafaf8;          /* page background */
-  --color-text: #1a1a1a;        /* main text */
-  --color-muted: #6f6f6a;       /* secondary text (dates, captions) */
-  --color-line: #e2e1dc;        /* thin divider lines */
-  --color-accent: #1a1a1a;      /* links and buttons */
+  --color-bg: #ffffff;          /* page background */
+  --color-text: #111111;        /* main text */
+  --color-muted: #8a8a8a;       /* secondary text (numbers, years, captions) */
+  --color-line: #e6e6e6;        /* thin divider lines */
+  --color-tile: #f1f1f1;        /* background behind images while loading */
 
-  --font-body: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  --font-heading: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --size: 15px;                 /* one text size for almost everything */
+  --size-big: clamp(22px, 2.6vw, 30px); /* project titles */
 
-  --max-width: 1320px;          /* how wide the content can get */
-  --gutter: clamp(16px, 4vw, 48px);
+  --gutter: clamp(16px, 2.2vw, 28px);
 }
 /* ========================================================= */
 
-*, *::before, *::after { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-body);
-  font-size: 17px;
-  line-height: 1.6;
+  margin: 0; background: var(--color-bg); color: var(--color-text);
+  font-family: var(--font); font-size: var(--size); line-height: 1.4;
   -webkit-font-smoothing: antialiased;
 }
 img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-decoration: none; }
-h1, h2, h3 { font-family: var(--font-heading); font-weight: 500; letter-spacing: -0.01em; line-height: 1.15; margin: 0 0 0.5em; }
-h1 { font-size: clamp(2rem, 5vw, 3.75rem); }
-h2 { font-size: clamp(1.4rem, 2.5vw, 2rem); }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+h1, h2, h3 { font-size: inherit; font-weight: 400; margin: 0; }
 p { margin: 0 0 1em; }
 
-.wrap { max-width: var(--max-width); margin: 0 auto; padding: 0 var(--gutter); }
-.eyebrow { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); }
+.pad { padding-left: var(--gutter); padding-right: var(--gutter); }
 .muted { color: var(--color-muted); }
-
-.prose { max-width: 68ch; }
+.big { font-size: var(--size-big); line-height: 1.15; letter-spacing: -0.01em; }
+.prose { max-width: 62ch; }
+.prose h2 { margin: 2em 0 0.4em; color: var(--color-muted); }
 .prose a { text-decoration: underline; text-underline-offset: 3px; }
-.prose h2 { margin-top: 1.6em; }
-
-.button {
-  display: inline-block; padding: 0.8em 1.4em; border: 1px solid var(--color-accent);
-  font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase;
-  transition: background 0.2s, color 0.2s;
-}
-.button:hover { background: var(--color-accent); color: var(--color-bg); }

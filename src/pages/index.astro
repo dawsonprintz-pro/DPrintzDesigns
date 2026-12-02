@@ -1,49 +1,62 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import site from '../data/site.json';
-import { getProjects } from '../data/projects';
+import { getWorks, pad } from '../data/works';
 
-const projects = await getProjects();
-const featured = projects.filter((p) => p.data.featured);
-const selected = (featured.length ? featured : projects).slice(0, 6);
-const hero = selected[0];
+const works = await getWorks();
+const featured = works.filter((w) => w.data.featured);
+const slides = (featured.length ? featured : works).slice(0, 6);
 ---
 <Base>
-  <section class="intro wrap">
-    <p class="eyebrow">{site.name}{site.location && ` · ${site.location}`}</p>
-    <h1>{site.tagline}</h1>
-    {site.intro && <p class="lead muted">{site.intro}</p>}
+  <section class="stage pad">
+    <div class="slides">
+      {slides.map((w, i) => (
+        <a href={`/works/${w.id}/`} class:list={['slide', { on: i === 0 }]}>
+          <Image src={w.data.cover} alt={w.data.coverAlt ?? w.data.title} widths={[800, 1400, 2200]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} />
+          <span class="cap"><span class="muted">{pad(w.data.number)}</span> {w.data.title}, {w.data.year}</span>
+        </a>
+      ))}
+    </div>
   </section>
 
-  {hero && (
-    <a href={`/projects/${hero.id}/`} class="hero wrap">
-      <Image src={hero.data.cover} alt={hero.data.coverAlt ?? hero.data.title} widths={[800, 1400, 2000]} sizes="100vw" loading="eager" />
-      <span class="caption muted">{hero.data.title}, {hero.data.year}</span>
-    </a>
-  )}
+  <section class="pad intro">
+    <p class="big">{site.tagline}</p>
+  </section>
 
-  <section class="wrap selected">
-    <div class="head">
-      <h2>Selected work</h2>
-      <a href="/projects/" class="button">All projects</a>
-    </div>
-    <div class="grid">
-      {selected.map((p, i) => <ProjectCard project={p} eager={i < 2} />)}
+  <section class="pad">
+    <div class="index">
+      {works.map((w) => (
+        <a href={`/works/${w.id}/`} class="tile">
+          <Image src={w.data.cover} alt="" width={480} />
+          <span><span class="muted">{pad(w.data.number)}</span> {w.data.title}</span>
+        </a>
+      ))}
     </div>
   </section>
 </Base>
 
+<script>
+  const slides = [...document.querySelectorAll<HTMLElement>('.slide')];
+  if (slides.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let i = 0;
+    setInterval(() => {
+      slides[i].classList.remove('on');
+      i = (i + 1) % slides.length;
+      slides[i].classList.add('on');
+    }, 5000);
+  }
+</script>
+
 <style>
-  .intro { padding-top: clamp(3rem, 10vw, 8rem); padding-bottom: clamp(2rem, 5vw, 4rem); }
-  .intro h1 { max-width: 18ch; }
-  .lead { max-width: 56ch; font-size: 1.1rem; }
-  .hero { display: block; }
-  .hero :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-  .caption { display: block; font-size: 0.85rem; margin-top: 0.6rem; }
-  .selected { margin-top: clamp(4rem, 8vw, 7rem); }
-  .head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
-  .head h2 { margin: 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem); }
+  .slides { position: relative; height: calc(100svh - 140px); min-height: 360px; max-height: 920px; background: var(--color-tile); }
+  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; pointer-events: none; }
+  .slide.on { opacity: 1; pointer-events: auto; }
+  .slide :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .cap { position: absolute; left: 0; bottom: -2em; }
+  .slide:hover { text-decoration: none; }
+  .intro { margin: 5rem 0 3rem; max-width: 900px; }
+  .index { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 28px var(--gutter); }
+  .tile { display: flex; flex-direction: column; gap: 8px; }
+  .tile :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-tile); }
 </style>

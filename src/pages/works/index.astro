@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { getWorks, pad } from '../../data/works';
+
+const works = await getWorks();
+---
+<Base title="Works" description="Index of architecture works.">
+  <section class="pad bar">
+    <h1>Works <span class="muted">({works.length})</span></h1>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-view="grid" aria-pressed="true">Images</button>
+      <button type="button" data-view="list" aria-pressed="false">List</button>
+    </div>
+  </section>
+
+  <section class="pad">
+    <ol class="works grid" id="works">
+      {works.map((w) => (
+        <li>
+          <a href={`/works/${w.id}/`}>
+            <span class="thumb"><Image src={w.data.cover} alt="" width={560} /></span>
+            <span class="num muted">{pad(w.data.number)}</span>
+            <span class="title">{w.data.title}</span>
+            <span class="type muted">{w.data.type}</span>
+            <span class="loc muted">{w.data.location}</span>
+            <span class="year muted">{w.data.year}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<script>
+  const list = document.getElementById('works')!;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-view]');
+  function setView(v: string) {
+    list.className = 'works ' + v;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+    try { localStorage.setItem('works-view', v); } catch {}
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view!)));
+  try { const v = localStorage.getItem('works-view'); if (v === 'list' || v === 'grid') setView(v); } catch {}
+</script>
+
+<style>
+  .bar { display: flex; justify-content: space-between; align-items: baseline; padding-top: 3rem; padding-bottom: 2rem; }
+  .views { display: flex; gap: 16px; }
+  .views button { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--color-muted); }
+  .views button[aria-pressed="true"] { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
+  .works { list-style: none; margin: 0; padding: 0; }
+  .works a:hover { text-decoration: none; }
+  .works a:hover .title { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Image grid view */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 36px var(--gutter); }
+  .grid a { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 8px; }
+  .grid .thumb { grid-column: 1 / -1; }
+  .grid .thumb :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-tile); }
+  .grid .type, .grid .loc { display: none; }
+  .grid .year { grid-column: 2; }
+
+  /* List view */
+  .list { border-top: 1px solid var(--color-text); }
+  .list li { border-bottom: 1px solid var(--color-line); }
+  .list a { display: grid; grid-template-columns: 3em 1fr 12em 14em 4em; gap: 1rem; padding: 10px 0; align-items: baseline; }
+  .list .thumb { display: none; }
+  @media (max-width: 760px) {
+    .list a { grid-template-columns: 2.5em 1fr 3.5em; }
+    .list .type, .list .loc { display: none; }
+  }
+</style>
