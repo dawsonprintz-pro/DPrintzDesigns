@@ -24,7 +24,13 @@ const works = defineCollection({
       cover: image(),
       coverAlt: z.string().optional(),
       gallery: z
-        .array(z.object({ image: image(), caption: z.string().optional() }))
+        .array(z.object({
+          // Each item is one of: an image (JPG, PNG or GIF), an uploaded video file, or a YouTube / Vimeo link
+          image: image().optional(),
+          video: z.string().optional(),
+          embed: z.string().optional(),
+          caption: z.string().optional(),
+        }))
         .optional()
         .default([]),
       featured: z.boolean().optional().default(false),

@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Media from '../../components/Media.astro';
 import { getWorks, pad } from '../../data/works';
 
 export async function getStaticPaths() {
@@ -20,6 +21,7 @@ const facts = [
 ].filter(([, v]) => v);
 // Sheets are laid out in a repeating sequence: full width, inset, offset with a note, offset right.
 const layouts = ['full', 'inset', 'left', 'right'];
+const items = d.gallery.filter((g) => g.image || g.video || g.embed);
 ---
 <Base title={d.title} description={d.summary} image={d.cover.src} bleed>
   <!-- Opening image -->
@@ -45,17 +47,17 @@ const layouts = ['full', 'inset', 'left', 'right'];
   </section>
 
   <!-- Sheets -->
-  {d.gallery.length > 0 && (
+  {items.length > 0 && (
     <section class="sheets">
-      {d.gallery.map((g, i) => {
+      {items.map((g, i) => {
         const l = layouts[i % layouts.length];
         return (
           <figure class:list={['sheet', 'pad', l]} data-reveal>
             <div class="img">
-              <Image src={g.image} alt={g.caption ?? `${d.title}, sheet ${i + 1}`} widths={[800, 1400, 2200]} sizes={l === 'full' ? '100vw' : '(max-width: 760px) 100vw, 80vw'} />
+              <Media workId={work.id} image={g.image} video={g.video} embed={g.embed} alt={g.caption ?? `${d.title}, ${i + 1}`} sizes={l === 'full' ? '100vw' : '(max-width: 760px) 100vw, 80vw'} />
             </div>
             <figcaption class="note">
-              <span class="label">Sheet {pad(i + 1)} / {pad(d.gallery.length)}</span>
+              <span class="label">{g.video || g.embed ? 'Film' : 'Sheet'} {pad(i + 1)} / {pad(items.length)}</span>
               {g.caption && <span class="muted">{g.caption}</span>}
             </figcaption>
           </figure>

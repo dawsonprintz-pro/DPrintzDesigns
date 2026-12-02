@@ -42,12 +42,16 @@ collections:
       - { label: "One-line summary", name: summary, widget: text, hint: "Shown in the project index and at the top of the project page." }
       - { label: "Cover image", name: cover, widget: image }
       - { label: "Cover image description", name: coverAlt, widget: string, required: false, hint: "Describes the image for screen readers." }
-      - label: "Gallery images"
+      - label: "Gallery (images, GIFs and videos)"
         name: gallery
         widget: list
         required: false
+        summary: "{{fields.caption}}"
+        hint: "Each item shows in order down the project page. Fill in ONE of: Image, Video file, or Video link."
         fields:
-          - { label: Image, name: image, widget: image }
+          - { label: "Image (JPG, PNG or GIF)", name: image, widget: image, required: false }
+          - { label: "Video file (MP4, keep it under about 20 MB)", name: video, widget: file, required: false, allow_multiple: false }
+          - { label: "Video link (YouTube or Vimeo)", name: embed, widget: string, required: false, hint: "Paste the normal web address, e.g. https://www.youtube.com/watch?v=..." }
           - { label: Caption, name: caption, widget: string, required: false }
       - { label: "Show in home page slideshow", name: featured, widget: boolean, default: false, required: false }
       - { label: "Hide this project (draft)", name: draft, widget: boolean, default: false, required: false }
