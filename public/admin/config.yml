@@ -26,8 +26,11 @@ collections:
     slug: "{{slug}}"
     media_folder: ""
     public_folder: ""
-    summary: "{{number}}  ·  {{title}}  ·  {{year}}"
-    sortable_fields: ["number", "year", "title"]
+    summary: "{{number}}  ·  {{title}}  ·  {{fields.year}}"
+    sortable_fields:
+      - { field: number, label: "Catalog number", default_sort: asc }
+      - year
+      - title
     fields:
       - { label: "Catalog number", name: number, widget: number, value_type: int, hint: "Sets the order in the Works index: 1, 2, 3..." }
       - { label: "Project name", name: title, widget: string }
