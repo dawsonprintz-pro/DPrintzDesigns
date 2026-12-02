@@ -20,6 +20,9 @@ const nav = [
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet" />
     <link rel="canonical" href={new URL(path, Astro.site)} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -39,7 +42,7 @@ const nav = [
   </head>
   <body>
     <header class="top pad">
-      <a href="/" class="name">{site.name}</a>
+      <a href="/" class="name">{site.name}<span class="label"> / Architecture</span></a>
       <nav>
         {nav.map((item) => (
           <a href={item.href} class={!item.href.includes('#') && path.startsWith(item.href) ? 'on' : ''}>{item.label}</a>
@@ -47,18 +50,29 @@ const nav = [
       </nav>
     </header>
     <main><slot /></main>
-    <footer class="foot pad muted">
-      <span>© {new Date().getFullYear()} {site.name}</span>
-      <a href={`mailto:${site.email}`}>{site.email}</a>
+    <footer class="foot pad">
+      <div class="block">
+        <div><span class="label">Name</span><span>{site.name}</span></div>
+        <div><span class="label">Contact</span><a href={`mailto:${site.email}`}>{site.email}</a></div>
+        <div><span class="label">Based in</span><span>{site.location}</span></div>
+        <div><span class="label">Sheet</span><span>© {new Date().getFullYear()}</span></div>
+      </div>
     </footer>
   </body>
 </html>
 
 <style>
-  .top { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-top: 16px; padding-bottom: 16px; background: var(--color-bg); }
+  .top { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-top: 18px; padding-bottom: 16px; background: color-mix(in srgb, var(--color-bg) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-line); }
+  .name { font-weight: 500; letter-spacing: -0.01em; }
+  .name .label { font-weight: 400; }
+  @media (max-width: 520px) { .name .label { display: none; } }
   nav { display: flex; gap: clamp(14px, 2.4vw, 32px); }
   nav a { color: var(--color-muted); }
   nav a:hover, nav a.on { color: var(--color-text); }
   main { min-height: 75vh; }
-  .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding-top: 22px; padding-bottom: 22px; margin-top: 6rem; }
+  .foot { margin-top: 7rem; padding-bottom: 28px; }
+  .block { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--color-line); }
+  .block > div { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-left: 1px solid var(--color-line); min-width: 0; overflow-wrap: anywhere; }
+  .block > div:first-child { border-left: 0; }
+  @media (max-width: 700px) { .block { grid-template-columns: 1fr 1fr; } .block > div:nth-child(3) { border-left: 0; } .block > div:nth-child(n+3) { border-top: 1px solid var(--color-line); } }
 </style>

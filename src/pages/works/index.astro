@@ -20,11 +20,11 @@ const works = await getWorks();
         <li>
           <a href={`/works/${w.id}/`}>
             <span class="thumb"><Image src={w.data.cover} alt="" width={560} /></span>
-            <span class="num muted">{pad(w.data.number)}</span>
+            <span class="num label">{pad(w.data.number)}</span>
             <span class="title">{w.data.title}</span>
             <span class="type muted">{w.data.type}</span>
             <span class="loc muted">{w.data.location}</span>
-            <span class="year muted">{w.data.year}</span>
+            <span class="year label">{w.data.year}</span>
           </a>
         </li>
       ))}
@@ -45,9 +45,10 @@ const works = await getWorks();
 </script>
 
 <style>
-  .bar { display: flex; justify-content: space-between; align-items: baseline; padding-top: 3rem; padding-bottom: 2rem; }
+  .bar { display: flex; justify-content: space-between; align-items: baseline; padding-top: 3.5rem; padding-bottom: 1.2rem; }
+  .bar h1 { font-size: var(--size-big); letter-spacing: -0.02em; }
   .views { display: flex; gap: 16px; }
-  .views button { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--color-muted); }
+  .views button { font-family: var(--font-label); font-size: 12px; letter-spacing: 0.04em; background: none; border: 0; padding: 0; cursor: pointer; color: var(--color-muted); }
   .views button[aria-pressed="true"] { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
   .works { list-style: none; margin: 0; padding: 0; }
   .works a:hover { text-decoration: none; }
@@ -57,14 +58,17 @@ const works = await getWorks();
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 36px var(--gutter); }
   .grid a { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 8px; }
   .grid .thumb { grid-column: 1 / -1; }
-  .grid .thumb :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-tile); }
+  .grid .thumb :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-tile); filter: grayscale(0.35) brightness(0.92); transition: filter 0.4s ease; }
+  .grid a:hover .thumb :global(img) { filter: none; }
+  .grid { border-top: 1px solid var(--color-line); padding-top: 24px; }
   .grid .type, .grid .loc { display: none; }
   .grid .year { grid-column: 2; }
 
   /* List view */
-  .list { border-top: 1px solid var(--color-text); }
+  .list { border-top: 1px solid var(--color-muted); }
   .list li { border-bottom: 1px solid var(--color-line); }
-  .list a { display: grid; grid-template-columns: 3em 1fr 12em 14em 4em; gap: 1rem; padding: 10px 0; align-items: baseline; }
+  .list a { display: grid; grid-template-columns: 3em 1fr 16em 14em 4em; gap: 1rem; padding: 14px 0; align-items: baseline; transition: background 0.2s, padding 0.2s; }
+  .list a:hover { background: var(--color-tile); padding-left: 10px; }
   .list .thumb { display: none; }
   @media (max-width: 760px) {
     .list a { grid-template-columns: 2.5em 1fr 3.5em; }

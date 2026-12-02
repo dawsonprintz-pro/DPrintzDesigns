@@ -13,7 +13,7 @@ import { Content, frontmatter } from '../data/about.md';
     <div class="prose"><Content /></div>
 
     <aside id="contact">
-      <h2 class="muted">Contact</h2>
+      <h2 class="label">Contact</h2>
       <p><a href={`mailto:${site.email}`} class="email">{site.email}</a></p>
       {site.location && <p class="muted">{site.location}</p>}
       <Social />
@@ -33,6 +33,8 @@ import { Content, frontmatter } from '../data/about.md';
 <style>
   .head { padding-top: 3rem; padding-bottom: 2rem; }
   .cols { display: grid; grid-template-columns: 3fr 2fr; gap: clamp(2rem, 6vw, 6rem); }
+  .prose { font-size: 17px; line-height: 1.6; }
+  aside { border-left: 1px solid var(--color-line); padding-left: clamp(1.5rem, 3vw, 3rem); }
   .email { text-decoration: underline; text-underline-offset: 3px; }
   aside h2 { margin-bottom: 0.8rem; }
   form { display: flex; flex-direction: column; gap: 1rem; margin-top: 2.5rem; max-width: 420px; }
@@ -42,5 +44,5 @@ import { Content, frontmatter } from '../data/about.md';
   button { font: inherit; background: none; border: 0; padding: 0; color: var(--color-text); cursor: pointer; align-self: flex-start; }
   button:hover { text-decoration: underline; text-underline-offset: 3px; }
   .hp { display: none; }
-  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--color-line); padding-top: 2rem; } }
 </style>

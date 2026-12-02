@@ -11,25 +11,28 @@ const slides = (featured.length ? featured : works).slice(0, 6);
 <Base>
   <section class="stage pad">
     <div class="slides">
+      <i class="tick tl"></i><i class="tick tr"></i><i class="tick bl"></i><i class="tick br"></i>
       {slides.map((w, i) => (
         <a href={`/works/${w.id}/`} class:list={['slide', { on: i === 0 }]}>
           <Image src={w.data.cover} alt={w.data.coverAlt ?? w.data.title} widths={[800, 1400, 2200]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} />
-          <span class="cap"><span class="muted">{pad(w.data.number)}</span> {w.data.title}, {w.data.year}</span>
+          <span class="cap"><span class="label">{pad(w.data.number)} / {pad(works.length)}</span> {w.data.title} <span class="muted">{w.data.year}</span></span>
         </a>
       ))}
     </div>
   </section>
 
   <section class="pad intro">
+    <p class="label">About</p>
     <p class="big">{site.tagline}</p>
   </section>
 
   <section class="pad">
+    <p class="label head">Index of works</p>
     <div class="index">
       {works.map((w) => (
         <a href={`/works/${w.id}/`} class="tile">
           <Image src={w.data.cover} alt="" width={480} />
-          <span><span class="muted">{pad(w.data.number)}</span> {w.data.title}</span>
+          <span><span class="label">{pad(w.data.number)}</span> {w.data.title}</span>
         </a>
       ))}
     </div>
@@ -53,10 +56,19 @@ const slides = (featured.length ? featured : works).slice(0, 6);
   .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; pointer-events: none; }
   .slide.on { opacity: 1; pointer-events: auto; }
   .slide :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .cap { position: absolute; left: 0; bottom: -2em; }
+  .cap { position: absolute; left: 0; bottom: -2.1em; display: flex; gap: 12px; align-items: baseline; }
+  .tick { position: absolute; z-index: 2; width: 14px; height: 14px; border-color: var(--color-text); border-style: solid; border-width: 0; pointer-events: none; }
+  .tl { top: -8px; left: -8px; border-top-width: 1px; border-left-width: 1px; }
+  .tr { top: -8px; right: -8px; border-top-width: 1px; border-right-width: 1px; }
+  .bl { bottom: -8px; left: -8px; border-bottom-width: 1px; border-left-width: 1px; }
+  .br { bottom: -8px; right: -8px; border-bottom-width: 1px; border-right-width: 1px; }
+  .stage { padding-top: 22px; }
+  .head { margin-bottom: 14px; padding-top: 12px; border-top: 1px solid var(--color-line); }
   .slide:hover { text-decoration: none; }
-  .intro { margin: 5rem 0 3rem; max-width: 900px; }
+  .intro { margin: 6rem 0 5rem; max-width: 980px; display: grid; gap: 14px; }
   .index { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 28px var(--gutter); }
   .tile { display: flex; flex-direction: column; gap: 8px; }
-  .tile :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-tile); }
+  .tile :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-tile); filter: grayscale(0.35) brightness(0.92); transition: filter 0.4s ease; }
+  .tile:hover { text-decoration: none; }
+  .tile:hover :global(img) { filter: none; }
 </style>

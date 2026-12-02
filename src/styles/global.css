@@ -3,14 +3,16 @@
    Change the values below to restyle the whole site.
    ========================================================= */
 :root {
-  --color-bg: #ffffff;          /* page background */
-  --color-text: #111111;        /* main text */
-  --color-muted: #8a8a8a;       /* secondary text (numbers, years, captions) */
-  --color-line: #e6e6e6;        /* thin divider lines */
-  --color-tile: #f1f1f1;        /* background behind images while loading */
+  --color-bg: #121211;          /* page background (dark graphite) */
+  --color-text: #e8e5df;        /* main text (warm off-white, like tracing paper) */
+  --color-muted: #87847d;       /* secondary text (numbers, years, captions) */
+  --color-line: #2c2b29;        /* thin drawing lines */
+  --color-tile: #1c1c1a;        /* background behind images while loading */
+  --color-accent: #c9a77c;      /* small highlights (like a basswood model) */
 
-  --font: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  --size: 15px;                 /* one text size for almost everything */
+  --font: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-label: "IBM Plex Mono", ui-monospace, Menlo, monospace; /* numbers and labels */
+  --size: 16px;                 /* one text size for almost everything */
   --size-big: clamp(22px, 2.6vw, 30px); /* project titles */
 
   --gutter: clamp(16px, 2.2vw, 28px);
@@ -32,7 +34,9 @@ p { margin: 0 0 1em; }
 
 .pad { padding-left: var(--gutter); padding-right: var(--gutter); }
 .muted { color: var(--color-muted); }
-.big { font-size: var(--size-big); line-height: 1.15; letter-spacing: -0.01em; }
+.label { font-family: var(--font-label); font-size: 12px; letter-spacing: 0.04em; color: var(--color-muted); }
+::selection { background: var(--color-accent); color: var(--color-bg); }
+.big { font-size: var(--size-big); line-height: 1.1; letter-spacing: -0.02em; font-weight: 400; }
 .prose { max-width: 62ch; }
-.prose h2 { margin: 2em 0 0.4em; color: var(--color-muted); }
+.prose h2 { margin: 2.2em 0 0.6em; font-family: var(--font-label); font-size: 12px; letter-spacing: 0.04em; color: var(--color-muted); }
 .prose a { text-decoration: underline; text-underline-offset: 3px; }
