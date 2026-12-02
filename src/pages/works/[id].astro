@@ -2,74 +2,135 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Media from '../../components/Media.astro';
 import { getWorks, pad } from '../../data/works';
 
 export async function getStaticPaths() {
   const works = await getWorks();
   return works.map((work, i) => ({
     params: { id: work.id },
-    props: { work, prev: works[i - 1], next: works[i + 1] },
+    props: { work, prev: works[i - 1] ?? works[works.length - 1], next: works[i + 1] ?? works[0], total: works.length },
   }));
 }
 
-const { work, prev, next } = Astro.props;
+const { work, prev, next, total } = Astro.props;
 const d = work.data;
 const { Content } = await render(work);
 const facts = [
-  ['Date', d.date ?? d.year], ['Location', d.location], ['Type', d.type], ['Course', d.course],
+  ['Date', d.date ?? d.year], ['Location', d.location], ['Category', d.type], ['Course', d.course],
 ].filter(([, v]) => v);
+// Sheets are laid out in a repeating sequence: full width, inset, offset with a note, offset right.
+const layouts = ['full', 'inset', 'left', 'right'];
+const items = d.gallery.filter((g) => g.image || g.video || g.embed);
 ---
-<Base title={d.title} description={d.summary} image={d.cover.src}>
-  <section class="pad head">
-    <p class="label"><a href="/works/">Works</a> / {pad(d.number)}</p>
-    <h1 class="big">{d.title}</h1>
-  </section>
-
-  <div class="pad">
-    <Image src={d.cover} alt={d.coverAlt ?? d.title} widths={[800, 1400, 2200]} sizes="100vw" loading="eager" class="cover" />
-  </div>
-
-  <section class="pad body">
-    <dl class="facts">
-      {facts.map(([k, v]) => (<div><dt class="label">{k}</dt><dd>{v}</dd></div>))}
-    </dl>
-    <div class="prose">
-      <p>{d.summary}</p>
-      <Content />
+<Base title={d.title} description={d.summary} image={d.cover.src} bleed>
+  <!-- Opening image -->
+  <section class="hero">
+    <Image src={d.cover} alt={d.coverAlt ?? d.title} widths={[800, 1400, 2200]} sizes="100vw" loading="eager" fetchpriority="high" class="hero-img" />
+    <div class="shade" aria-hidden="true"></div>
+    <div class="pad grid12 plate">
+      <p class="label crumb"><a href="/works/" class="line-link">Works</a> / {pad(d.number)} of {pad(total)}</p>
+      <h1 class="display ttl">{d.title}</h1>
+      <p class="label where">{[d.location, d.year].filter(Boolean).join(' / ')}</p>
     </div>
   </section>
 
-  {d.gallery.length > 0 && (
-    <section class="pad gallery">
-      {d.gallery.map((g) => (
-        <figure>
-          <Image src={g.image} alt={g.caption ?? d.title} widths={[800, 1400, 2200]} sizes="100vw" />
-          {g.caption && <figcaption class="muted">{g.caption}</figcaption>}
-        </figure>
-      ))}
+  <!-- Statement and facts -->
+  <section class="pad grid12 intro">
+    <dl class="facts" data-reveal>
+      {facts.map(([k, v]) => (<div><dt class="label">{k}</dt><dd>{v}</dd></div>))}
+    </dl>
+    <div class="words">
+      <p class="big summary" data-reveal>{d.summary}</p>
+      <div class="prose" data-reveal><Content /></div>
+    </div>
+  </section>
+
+  <!-- Sheets -->
+  {items.length > 0 && (
+    <section class="sheets">
+      {items.map((g, i) => {
+        const l = layouts[i % layouts.length];
+        return (
+          <figure class:list={['sheet', 'pad', l]} data-reveal>
+            <div class="img">
+              <Media workId={work.id} image={g.image} video={g.video} embed={g.embed} alt={g.caption ?? `${d.title}, ${i + 1}`} sizes={l === 'full' ? '100vw' : '(max-width: 760px) 100vw, 80vw'} />
+            </div>
+            <figcaption class="note">
+              <span class="label">{g.video || g.embed ? 'Film' : 'Sheet'} {pad(i + 1)} / {pad(items.length)}</span>
+              {g.caption && <span class="muted">{g.caption}</span>}
+            </figcaption>
+          </figure>
+        );
+      })}
     </section>
   )}
 
-  <nav class="pad pager">
-    {prev ? <a href={`/works/${prev.id}/`}><span class="label">← {pad(prev.data.number)}</span> {prev.data.title}</a> : <span></span>}
-    {next ? <a href={`/works/${next.id}/`} class="right">{next.data.title} <span class="label">{pad(next.data.number)} →</span></a> : <span></span>}
+  <!-- Previous / next -->
+  <nav class="pad grid12 pager" aria-label="More works">
+    <a href={`/works/${prev.id}/`} class="pg prev">
+      <span class="label">Previous / {pad(prev.data.number)}</span>
+      <span class="pt">{prev.data.title}</span>
+    </a>
+    <a href="/works/" class="pg idx"><span class="caps line-link">Index</span></a>
+    <a href={`/works/${next.id}/`} class="pg next">
+      <span class="label">Next / {pad(next.data.number)}</span>
+      <span class="pt">{next.data.title}</span>
+    </a>
   </nav>
 </Base>
 
 <style>
-  .head { padding-top: 3rem; padding-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.6rem; }
-  .cover { width: 100%; max-height: 88vh; object-fit: contain; object-position: left top; }
-  .body { display: grid; grid-template-columns: minmax(160px, 1fr) 3fr; gap: var(--gutter); margin-top: 3rem; }
-  .facts { margin: 0; display: flex; flex-direction: column; border-top: 1px solid var(--color-line); }
-  .facts > div { padding: 10px 0; border-bottom: 1px solid var(--color-line); }
-  .facts dd { margin: 4px 0 0; }
-  .gallery { display: flex; flex-direction: column; gap: clamp(2rem, 5vw, 4rem); margin-top: 4rem; }
-  figure { margin: 0; }
-  figure :global(img) { width: 100%; max-height: 92vh; object-fit: contain; object-position: left top; }
-  figcaption { margin-top: 8px; }
-  .prose { font-size: 17px; line-height: 1.6; }
-  .prose :global(p:first-child) { font-size: var(--size-big); line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 1.2em; }
-  .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 5rem; padding-top: 16px; border-top: 1px solid var(--color-line); }
-  .right { text-align: right; }
-  @media (max-width: 760px) { .body { grid-template-columns: 1fr; } }
+  /* ---- Opening ---- */
+  .hero { position: relative; height: 92svh; min-height: 520px; overflow: hidden; background: var(--color-bg2); }
+  .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: settle 2.4s var(--ease) both; }
+  @keyframes settle { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+  .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(17,17,16,0.94) 0%, rgba(17,17,16,0.6) 32%, rgba(17,17,16,0) 65%), linear-gradient(to bottom, rgba(17,17,16,0.75), rgba(17,17,16,0) 22%); }
+  .plate { position: absolute; inset: auto 0 0 0; padding-bottom: clamp(24px, 4vw, 48px); row-gap: 16px; align-items: end; }
+  .crumb { grid-column: 1 / -1; margin: 0; color: rgba(234,232,226,0.7); }
+  .ttl { grid-column: 1 / span 10; font-size: clamp(40px, 7.2vw, 120px); text-wrap: balance; }
+  .where { grid-column: 11 / span 2; text-align: right; margin: 0 0 0.6em; color: rgba(234,232,226,0.7); }
+
+  /* ---- Intro ---- */
+  .intro { padding-top: clamp(4.5rem, 10vw, 9rem); padding-bottom: clamp(4.5rem, 10vw, 9rem); align-items: start; row-gap: 3rem; }
+  .facts { grid-column: 1 / span 3; margin: 0; border-top: 1px solid var(--color-line); }
+  .facts > div { padding: 12px 0; border-bottom: 1px solid var(--color-line); }
+  .facts dd { margin: 6px 0 0; font-size: 13.5px; }
+  .words { grid-column: 5 / span 7; }
+  .summary { margin: 0 0 2.2rem; text-wrap: pretty; }
+
+  /* ---- Sheets ---- */
+  .sheets { display: flex; flex-direction: column; gap: clamp(4rem, 9vw, 9rem); }
+  .sheet { margin: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 14px; align-items: end; }
+  .img { background: var(--color-bg2); }
+  .img :global(img) { width: 100%; }
+  .note { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  .full .img { grid-column: 1 / -1; }
+  .full .note { grid-column: 1 / -1; }
+  .inset .img { grid-column: 2 / span 10; }
+  .inset .note { grid-column: 2 / span 10; }
+  .left .img { grid-column: 1 / span 9; }
+  .left .note { grid-column: 10 / span 3; padding-bottom: 4px; }
+  .right .img { grid-column: 4 / span 9; grid-row: 1; }
+  .right .note { grid-column: 1 / span 3; grid-row: 1; padding-bottom: 4px; }
+
+  /* ---- Pager ---- */
+  .pager { margin-top: clamp(6rem, 12vw, 11rem); padding-top: 22px; border-top: 1px solid var(--color-line); align-items: start; }
+  .pg { display: flex; flex-direction: column; gap: 10px; }
+  .prev { grid-column: 1 / span 5; }
+  .idx { grid-column: 6 / span 2; align-items: center; color: var(--color-muted); padding-top: 2px; }
+  .idx:hover { color: var(--color-text); }
+  .next { grid-column: 8 / span 5; align-items: flex-end; text-align: right; }
+  .pt { font-size: clamp(20px, 2.4vw, 34px); font-weight: 300; letter-spacing: -0.02em; line-height: 1.1; color: var(--color-muted); transition: color 0.6s var(--ease); }
+  .pg:hover .pt { color: var(--color-text); }
+
+  @media (max-width: 860px) {
+    .ttl { grid-column: 1 / -1; }
+    .where { grid-column: 1 / -1; text-align: left; }
+    .facts, .words { grid-column: 1 / -1; }
+    .inset .img, .inset .note, .left .img, .left .note, .right .img, .right .note { grid-column: 1 / -1; grid-row: auto; }
+    .idx { display: none; }
+    .prev { grid-column: 1 / span 6; }
+    .next { grid-column: 7 / span 6; }
+  }
 </style>

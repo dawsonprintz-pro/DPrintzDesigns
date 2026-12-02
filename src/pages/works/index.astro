@@ -4,27 +4,54 @@ import Base from '../../layouts/Base.astro';
 import { getWorks, pad } from '../../data/works';
 
 const works = await getWorks();
+// Pair the works into rows. Each row alternates which side carries the large image,
+// so the page reads like an exhibition catalogue rather than a uniform grid.
+const rows: (typeof works)[] = [];
+for (let i = 0; i < works.length; i += 2) rows.push(works.slice(i, i + 2));
+const meta = (w: (typeof works)[number]) => [w.data.location, w.data.type].filter(Boolean).join(' · ');
 ---
-<Base title="Works" description="Index of architecture works.">
-  <section class="pad bar">
-    <h1>Works <span class="muted">({works.length})</span></h1>
-    <div class="views" role="group" aria-label="View">
-      <button type="button" data-view="grid" aria-pressed="true">Images</button>
-      <button type="button" data-view="list" aria-pressed="false">List</button>
+<Base title="Works" description="Selected architecture works by Dawson Printz.">
+  <section class="pad grid12 intro">
+    <p class="label lead" data-reveal>Index / {pad(works.length)} works</p>
+    <h1 class="display head" data-reveal>Works</h1>
+    <div class="views" role="group" aria-label="View" data-reveal>
+      <button type="button" data-view="gallery" aria-pressed="true" class="caps">Images</button>
+      <button type="button" data-view="list" aria-pressed="false" class="caps">List</button>
     </div>
   </section>
 
-  <section class="pad">
-    <ol class="works grid" id="works">
+  <!-- Gallery view -->
+  <section class="pad gallery" id="gallery">
+    {rows.map((pair, r) => (
+      <div class:list={['grid12 pairrow', r % 2 ? 'flip' : 'flop']}>
+        {pair.map((w, k) => (
+          <a href={`/works/${w.id}/`} class:list={['work', k === 0 ? 'a' : 'b']} data-reveal>
+            <span class="frame">
+              <Image src={w.data.cover} alt={w.data.coverAlt ?? w.data.title} widths={[600, 1000, 1600]} sizes="(max-width: 760px) 100vw, 60vw" />
+            </span>
+            <span class="caption">
+              <span class="label">{pad(w.data.number)}</span>
+              <span class="name">{w.data.title}</span>
+              <span class="label yr">{w.data.year}</span>
+              <span class="info muted">{meta(w)}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    ))}
+  </section>
+
+  <!-- List view -->
+  <section class="pad" id="list" hidden>
+    <ol class="list">
       {works.map((w) => (
         <li>
-          <a href={`/works/${w.id}/`}>
-            <span class="thumb"><Image src={w.data.cover} alt="" width={560} /></span>
-            <span class="num label">{pad(w.data.number)}</span>
-            <span class="title">{w.data.title}</span>
-            <span class="type muted">{w.data.type}</span>
-            <span class="loc muted">{w.data.location}</span>
-            <span class="year label">{w.data.year}</span>
+          <a href={`/works/${w.id}/`} class="grid12">
+            <span class="label l-num">{pad(w.data.number)}</span>
+            <span class="l-title">{w.data.title}</span>
+            <span class="l-type muted">{w.data.type}</span>
+            <span class="l-loc muted">{w.data.location}</span>
+            <span class="label l-year">{w.data.year}</span>
           </a>
         </li>
       ))}
@@ -33,45 +60,71 @@ const works = await getWorks();
 </Base>
 
 <script>
-  const list = document.getElementById('works')!;
+  const gallery = document.getElementById('gallery')!;
+  const list = document.getElementById('list')!;
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-view]');
   function setView(v: string) {
-    list.className = 'works ' + v;
+    gallery.hidden = v !== 'gallery';
+    list.hidden = v !== 'list';
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
     try { localStorage.setItem('works-view', v); } catch {}
   }
   buttons.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view!)));
-  try { const v = localStorage.getItem('works-view'); if (v === 'list' || v === 'grid') setView(v); } catch {}
+  try { const v = localStorage.getItem('works-view'); if (v === 'list' || v === 'gallery') setView(v); } catch {}
 </script>
 
 <style>
-  .bar { display: flex; justify-content: space-between; align-items: baseline; padding-top: 3.5rem; padding-bottom: 1.2rem; }
-  .bar h1 { font-size: var(--size-big); letter-spacing: -0.02em; }
-  .views { display: flex; gap: 16px; }
-  .views button { font-family: var(--font-label); font-size: 12px; letter-spacing: 0.04em; background: none; border: 0; padding: 0; cursor: pointer; color: var(--color-muted); }
-  .views button[aria-pressed="true"] { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
-  .works { list-style: none; margin: 0; padding: 0; }
-  .works a:hover { text-decoration: none; }
-  .works a:hover .title { text-decoration: underline; text-underline-offset: 3px; }
+  .intro { padding-top: clamp(5rem, 11vw, 10rem); padding-bottom: clamp(3rem, 7vw, 6rem); align-items: end; row-gap: 18px; }
+  .lead { grid-column: 1 / -1; margin: 0; }
+  .head { grid-column: 1 / span 9; }
+  .views { grid-column: 10 / span 3; display: flex; justify-content: flex-end; gap: 22px; padding-bottom: 0.8em; }
+  .views button { background: none; border: 0; padding: 0 0 2px; cursor: pointer; color: var(--color-muted); font-family: inherit; border-bottom: 1px solid transparent; transition: color 0.5s, border-color 0.5s; }
+  .views button[aria-pressed="true"] { color: var(--color-text); border-bottom-color: var(--color-text); }
+  .views button:hover { color: var(--color-text); }
 
-  /* Image grid view */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 36px var(--gutter); }
-  .grid a { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 8px; }
-  .grid .thumb { grid-column: 1 / -1; }
-  .grid .thumb :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-tile); filter: grayscale(0.35) brightness(0.92); transition: filter 0.4s ease; }
-  .grid a:hover .thumb :global(img) { filter: none; }
-  .grid { border-top: 1px solid var(--color-line); padding-top: 24px; }
-  .grid .type, .grid .loc { display: none; }
-  .grid .year { grid-column: 2; }
+  /* ---- Gallery: alternating asymmetric pairs ---- */
+  .gallery { display: flex; flex-direction: column; gap: clamp(5rem, 10vw, 10rem); }
+  .pairrow { align-items: start; row-gap: 4rem; }
+  .flop .a { grid-column: 1 / span 7; }
+  .flop .b { grid-column: 9 / span 4; margin-top: clamp(4rem, 14vw, 16rem); }
+  .flip .a { grid-column: 2 / span 4; margin-top: clamp(3rem, 9vw, 10rem); }
+  .flip .b { grid-column: 7 / span 6; }
+  .pairrow .a:only-child { grid-column: 3 / span 8; margin-top: 0; }
 
-  /* List view */
-  .list { border-top: 1px solid var(--color-muted); }
+  .work { display: block; }
+  .frame { display: block; overflow: hidden; background: var(--color-bg2); }
+  .a .frame :global(img), .flip .b .frame :global(img) { aspect-ratio: 4 / 3; }
+  .flop .b .frame :global(img), .flip .a .frame :global(img) { aspect-ratio: 4 / 5; }
+  .frame :global(img) { width: 100%; object-fit: cover; opacity: 0.88; transform: scale(1.001); transition: transform 1.6s var(--ease), opacity 1.2s var(--ease); }
+  .work:hover .frame :global(img), .work:focus-visible .frame :global(img) { transform: scale(1.035); opacity: 1; }
+
+  .caption { display: grid; grid-template-columns: 3.2em 1fr auto; column-gap: 8px; row-gap: 4px; padding-top: 16px; align-items: baseline; }
+  .name { font-size: clamp(16px, 1.4vw, 20px); font-weight: 300; letter-spacing: -0.01em; }
+  .info { grid-column: 2 / -1; font-size: 12.5px; max-height: 0; opacity: 0; overflow: hidden; transform: translateY(-4px); transition: max-height 0.9s var(--ease), opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+  .work:hover .info, .work:focus-visible .info { max-height: 3em; opacity: 1; transform: none; }
+  @media (hover: none) { .info { max-height: none; opacity: 1; transform: none; } }
+
+  /* ---- List ---- */
+  .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
   .list li { border-bottom: 1px solid var(--color-line); }
-  .list a { display: grid; grid-template-columns: 3em 1fr 16em 14em 4em; gap: 1rem; padding: 14px 0; align-items: baseline; transition: background 0.2s, padding 0.2s; }
-  .list a:hover { background: var(--color-tile); padding-left: 10px; }
-  .list .thumb { display: none; }
+  .list a { padding: 18px 0; align-items: baseline; transition: color 0.6s var(--ease); }
+  .list:hover a { color: var(--color-muted); }
+  .list a:hover { color: var(--color-text); }
+  .l-num { grid-column: 1 / span 1; }
+  .l-title { grid-column: 2 / span 4; font-size: 18px; font-weight: 300; }
+  .l-type { grid-column: 6 / span 3; font-size: 13px; }
+  .l-loc { grid-column: 9 / span 3; font-size: 13px; }
+  .l-year { grid-column: 12 / span 1; text-align: right; }
+
   @media (max-width: 760px) {
-    .list a { grid-template-columns: 2.5em 1fr 3.5em; }
-    .list .type, .list .loc { display: none; }
+    .head { grid-column: 1 / -1; }
+    .views { grid-column: 1 / -1; justify-content: flex-start; }
+    .pairrow .a, .pairrow .b { grid-column: 1 / -1 !important; margin-top: 0 !important; }
+    .pairrow .b { width: 78%; justify-self: end; }
+    .flip .a { width: 78%; }
+    .l-num { grid-column: 1 / span 2; }
+    .l-title { grid-column: 3 / span 8; }
+    .l-type, .l-loc { display: none; }
+    .l-year { grid-column: 11 / span 2; }
   }
 </style>

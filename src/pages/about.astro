@@ -1,48 +1,83 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Social from '../components/Social.astro';
 import site from '../data/site.json';
+import { getWorks } from '../data/works';
 import { Content, frontmatter } from '../data/about.md';
+
+// One selected image beside the text: the most recent work in the catalogue
+const works = await getWorks();
+const pick = works[works.length - 1];
 ---
 <Base title="About">
-  <section class="pad head">
-    <h1 class="big">{frontmatter.heading ?? 'About'}</h1>
+  <section class="pad grid12 open">
+    <p class="label lead" data-reveal>{frontmatter.heading ?? 'About'}</p>
+    <h1 class="big statement" data-reveal>{frontmatter.statement ?? site.tagline}</h1>
   </section>
 
-  <section class="pad cols">
-    <div class="prose"><Content /></div>
+  <section class="pad grid12 body">
+    {pick && (
+      <figure class="pic" data-reveal>
+        <a href={`/works/${pick.id}/`}>
+          <Image src={pick.data.cover} alt={pick.data.coverAlt ?? pick.data.title} widths={[500, 900, 1300]} sizes="(max-width: 860px) 100vw, 40vw" />
+        </a>
+        <figcaption class="label">{pick.data.title}, {pick.data.year}</figcaption>
+      </figure>
+    )}
+    <div class="prose text" data-reveal><Content /></div>
+  </section>
 
-    <aside id="contact">
-      <h2 class="label">Contact</h2>
-      <p><a href={`mailto:${site.email}`} class="email">{site.email}</a></p>
-      {site.location && <p class="muted">{site.location}</p>}
+  <!-- Contact: a quiet ending -->
+  <section class="pad grid12 contact" id="contact">
+    <h2 class="label lead" data-reveal>Contact</h2>
+    <div class="reach" data-reveal>
+      <a href={`mailto:${site.email}`} class="big email line-link">{site.email}</a>
+      {site.location && <p class="label loc">{site.location}</p>}
       <Social />
+    </div>
 
-      <form name="contact" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company">
-        <input type="hidden" name="form-name" value="contact" />
-        <p class="hp"><label>Leave this empty <input name="company" /></label></p>
-        <label>Name <input name="name" required autocomplete="name" /></label>
-        <label>Email <input type="email" name="email" required autocomplete="email" /></label>
-        <label>Message <textarea name="message" rows="5" required></textarea></label>
-        <button type="submit">Send message →</button>
-      </form>
-    </aside>
+    <form name="contact" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company" data-reveal>
+      <input type="hidden" name="form-name" value="contact" />
+      <p class="hp"><label>Leave this empty <input name="company" /></label></p>
+      <label><span class="label">Name</span><input name="name" required autocomplete="name" /></label>
+      <label><span class="label">Email</span><input type="email" name="email" required autocomplete="email" /></label>
+      <label class="wide"><span class="label">Message</span><textarea name="message" rows="4" required></textarea></label>
+      <button type="submit" class="caps line-link">Send message</button>
+    </form>
   </section>
 </Base>
 
 <style>
-  .head { padding-top: 3rem; padding-bottom: 2rem; }
-  .cols { display: grid; grid-template-columns: 3fr 2fr; gap: clamp(2rem, 6vw, 6rem); }
-  .prose { font-size: 17px; line-height: 1.6; }
-  aside { border-left: 1px solid var(--color-line); padding-left: clamp(1.5rem, 3vw, 3rem); }
-  .email { text-decoration: underline; text-underline-offset: 3px; }
-  aside h2 { margin-bottom: 0.8rem; }
-  form { display: flex; flex-direction: column; gap: 1rem; margin-top: 2.5rem; max-width: 420px; }
-  label { display: flex; flex-direction: column; gap: 0.35rem; color: var(--color-muted); }
-  input, textarea { font: inherit; font-size: 16px; color: var(--color-text); background: transparent; border: 0; border-bottom: 1px solid var(--color-text); padding: 0.4em 0; border-radius: 0; }
-  input:focus, textarea:focus { outline: none; border-bottom-width: 2px; }
-  button { font: inherit; background: none; border: 0; padding: 0; color: var(--color-text); cursor: pointer; align-self: flex-start; }
-  button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .lead { grid-column: 1 / span 3; margin: 0; padding-top: 0.9em; }
+  .open { padding-top: clamp(5rem, 12vw, 11rem); padding-bottom: clamp(4rem, 9vw, 8rem); align-items: start; }
+  .statement { grid-column: 4 / span 8; font-size: clamp(30px, 4.6vw, 68px); line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+
+  .body { align-items: start; row-gap: 3rem; }
+  .pic { grid-column: 1 / span 5; margin: 0; }
+  .pic :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; opacity: 0.9; transition: opacity 1s var(--ease); }
+  .pic a:hover :global(img) { opacity: 1; }
+  .pic figcaption { margin-top: 12px; }
+  .text { grid-column: 7 / span 5; font-size: 15.5px; line-height: 1.7; padding-top: 0.2rem; }
+
+  .contact { margin-top: clamp(7rem, 16vw, 15rem); padding-top: 22px; border-top: 1px solid var(--color-line); align-items: start; row-gap: 4rem; scroll-margin-top: 80px; }
+  .reach { grid-column: 4 / span 9; }
+  .email { display: inline-block; font-size: clamp(24px, 3.6vw, 52px); overflow-wrap: anywhere; }
+  .loc { margin: 1.4rem 0 0; }
+
+  form { grid-column: 4 / span 6; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem var(--gutter); }
+  form label { display: flex; flex-direction: column; gap: 0.5rem; }
+  .wide { grid-column: 1 / -1; }
+  input, textarea { font: inherit; font-size: 16px; color: var(--color-text); background: transparent; border: 0; border-bottom: 1px solid var(--color-line); padding: 0.45em 0; border-radius: 0; transition: border-color 0.6s var(--ease); resize: vertical; }
+  input:hover, textarea:hover { border-bottom-color: var(--color-muted); }
+  input:focus, textarea:focus { outline: none; border-bottom-color: var(--color-text); }
+  button { font: inherit; background: none; border: 0; padding: 0 0 2px; color: var(--color-text); cursor: pointer; justify-self: start; font-size: 11px; }
   .hp { display: none; }
-  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--color-line); padding-top: 2rem; } }
+
+  @media (max-width: 860px) {
+    .lead, .statement, .pic, .text, .reach, form { grid-column: 1 / -1; }
+    .lead { padding: 0 0 1.2rem; }
+    .pic { width: 80%; }
+    form { grid-template-columns: 1fr; }
+  }
 </style>

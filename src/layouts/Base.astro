@@ -2,8 +2,9 @@
 import '../styles/global.css';
 import site from '../data/site.json';
 
-interface Props { title?: string; description?: string; image?: string; }
-const { title, description = site.tagline, image } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; bleed?: boolean; }
+// bleed: the page starts with a full-screen image, so the header floats over it
+const { title, description = site.tagline, image, bleed = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.brand}` : `${site.brand} | Architecture`;
 const path = Astro.url.pathname;
 const nav = [
@@ -22,11 +23,12 @@ const nav = [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Inter+Tight:wght@200;300;400;500&display=swap" rel="stylesheet" />
     <link rel="canonical" href={new URL(path, Astro.site)} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <!-- Handles the email invite link for the website editor (/admin). -->
     <script is:inline>
       if (/(invite|recovery|confirmation|email_change)_token=/.test(location.hash)) {
@@ -40,39 +42,59 @@ const nav = [
       }
     </script>
   </head>
-  <body>
+  <body class:list={[{ bleed }]}>
+    <a href="#main" class="skip">Skip to content</a>
     <header class="top pad">
-      <a href="/" class="name">{site.name}<span class="label"> / Architecture</span></a>
-      <nav>
+      <a href="/" class="name caps">{site.name}<span class="sub"> / Architecture</span></a>
+      <nav aria-label="Main">
         {nav.map((item) => (
-          <a href={item.href} class={!item.href.includes('#') && path.startsWith(item.href) ? 'on' : ''}>{item.label}</a>
+          <a href={item.href} class:list={['caps line-link', { on: !item.href.includes('#') && path.startsWith(item.href) }]}>{item.label}</a>
         ))}
       </nav>
     </header>
-    <main><slot /></main>
+    <main id="main"><slot /></main>
     <footer class="foot pad">
       <div class="block">
         <div><span class="label">Name</span><span>{site.name}</span></div>
-        <div><span class="label">Contact</span><a href={`mailto:${site.email}`}>{site.email}</a></div>
+        <div><span class="label">Contact</span><a href={`mailto:${site.email}`} class="line-link">{site.email}</a></div>
         <div><span class="label">Based in</span><span>{site.location}</span></div>
         <div><span class="label">Sheet</span><span>© {new Date().getFullYear()}</span></div>
       </div>
     </footer>
+    <script>
+      // Header gains a backdrop once the page scrolls
+      const top = document.querySelector('.top')!;
+      const onScroll = () => top.classList.toggle('scrolled', scrollY > 24);
+      addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+      // Slow reveals as elements come into view
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+    </script>
   </body>
 </html>
 
 <style>
-  .top { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-top: 18px; padding-bottom: 16px; background: color-mix(in srgb, var(--color-bg) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-line); }
-  .name { font-weight: 500; letter-spacing: -0.01em; }
-  .name .label { font-weight: 400; }
-  @media (max-width: 520px) { .name .label { display: none; } }
-  nav { display: flex; gap: clamp(14px, 2.4vw, 32px); }
+  .skip { position: absolute; left: -999px; top: 8px; z-index: 50; background: var(--color-text); color: var(--color-bg); padding: 8px 12px; }
+  .skip:focus { left: 8px; }
+  .top { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-top: 22px; padding-bottom: 20px; transition: background-color 0.8s var(--ease), border-color 0.8s var(--ease), backdrop-filter 0.8s; border-bottom: 1px solid transparent; }
+  .top.scrolled { background: color-mix(in srgb, var(--color-bg) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom-color: var(--color-line); }
+  .name { font-weight: 500; white-space: nowrap; }
+  .name .sub { color: var(--color-muted); font-weight: 400; }
+  @media (max-width: 560px) { .name .sub { display: none; } }
+  nav { display: flex; gap: clamp(18px, 3vw, 44px); }
   nav a { color: var(--color-muted); }
   nav a:hover, nav a.on { color: var(--color-text); }
-  main { min-height: 75vh; }
-  .foot { margin-top: 7rem; padding-bottom: 28px; }
-  .block { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--color-line); }
-  .block > div { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-left: 1px solid var(--color-line); min-width: 0; overflow-wrap: anywhere; }
-  .block > div:first-child { border-left: 0; }
-  @media (max-width: 700px) { .block { grid-template-columns: 1fr 1fr; } .block > div:nth-child(3) { border-left: 0; } .block > div:nth-child(n+3) { border-top: 1px solid var(--color-line); } }
+  /* Over a full-screen image: lighter text with a soft shadow so it reads on bright photos */
+  .bleed .top:not(.scrolled) .name .sub, .bleed .top:not(.scrolled) nav a { color: rgba(234,232,226,0.82); }
+  .bleed .top:not(.scrolled) { text-shadow: 0 1px 14px rgba(0,0,0,0.45); }
+  .bleed .top:not(.scrolled) nav a:hover { color: #fff; }
+  main { min-height: 75vh; padding-top: 64px; }
+  .bleed main { padding-top: 0; }
+  .foot { margin-top: clamp(6rem, 14vw, 12rem); padding-bottom: 28px; }
+  .block { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--color-line); }
+  .block > div { display: flex; flex-direction: column; gap: 6px; padding: 16px 16px 0 0; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+  @media (max-width: 700px) { .block { grid-template-columns: 1fr 1fr; row-gap: 18px; } }
 </style>

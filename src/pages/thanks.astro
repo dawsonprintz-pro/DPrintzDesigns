@@ -2,9 +2,11 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Thank you">
-  <section class="wrap" style="padding-top: 6rem;">
-    <h1>Thanks for your message.</h1>
-    <p class="muted">I'll get back to you soon.</p>
-    <p><a href="/" >Back to home</a></p>
+  <section class="pad grid12" style="padding-top: clamp(6rem, 14vw, 12rem); min-height: 50vh;">
+    <div style="grid-column: 1 / -1; display: grid; gap: 1.4rem;">
+      <h1 class="big">Thanks for your message.</h1>
+      <p class="muted">I'll get back to you soon.</p>
+      <p><a href="/" class="caps line-link">Back to home</a></p>
+    </div>
   </section>
 </Base>
