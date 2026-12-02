@@ -2,9 +2,11 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Page not found">
-  <section class="wrap" style="padding-top: 6rem;">
-    <h1>Page not found</h1>
-    <p class="muted">That page doesn't exist. Try the works index instead.</p>
-    <p><a href="/works/" >See works</a></p>
+  <section class="pad grid12" style="padding-top: clamp(6rem, 14vw, 12rem); min-height: 50vh;">
+    <div style="grid-column: 1 / -1; display: grid; gap: 1.4rem;">
+      <h1 class="big">Page not found</h1>
+      <p class="muted">That page doesn't exist.</p>
+      <p><a href="/works/" class="caps line-link">See works</a></p>
+    </div>
   </section>
 </Base>

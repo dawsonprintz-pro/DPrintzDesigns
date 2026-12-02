@@ -7,68 +7,176 @@ import { getWorks, pad } from '../data/works';
 const works = await getWorks();
 const featured = works.filter((w) => w.data.featured);
 const slides = (featured.length ? featured : works).slice(0, 6);
+const years = works.map((w) => Number(w.data.year)).filter(Boolean);
+const range = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '';
 ---
-<Base>
-  <section class="stage pad">
+<Base bleed>
+  <!-- Catalog cover: full-screen images with the title block laid over them -->
+  <section class="cover" aria-label="Selected works">
     <div class="slides">
-      <i class="tick tl"></i><i class="tick tr"></i><i class="tick bl"></i><i class="tick br"></i>
       {slides.map((w, i) => (
-        <a href={`/works/${w.id}/`} class:list={['slide', { on: i === 0 }]}>
-          <Image src={w.data.cover} alt={w.data.coverAlt ?? w.data.title} widths={[800, 1400, 2200]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} />
-          <span class="cap"><span class="label">{pad(w.data.number)} / {pad(works.length)}</span> {w.data.title} <span class="muted">{w.data.year}</span></span>
+        <a href={`/works/${w.id}/`} class:list={['slide', { on: i === 0 }]} aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : -1}>
+          <Image src={w.data.cover} alt={w.data.coverAlt ?? w.data.title} widths={[800, 1400, 2200]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
         </a>
       ))}
     </div>
+    <div class="shade" aria-hidden="true"></div>
+
+    <div class="plate pad grid12">
+      <div class="title">
+        <p class="label">Catalogue / {range}</p>
+        <h1 class="display">Selected<br />Works</h1>
+      </div>
+      <dl class="meta">
+        <div><dt class="label">Author</dt><dd>{site.name}</dd></div>
+        <div><dt class="label">Discipline</dt><dd>Architecture</dd></div>
+        <div><dt class="label">Contents</dt><dd>{works.length} works</dd></div>
+      </dl>
+      <div class="now">
+        <p class="cap" aria-live="polite">
+          {slides.map((w, i) => (
+            <a href={`/works/${w.id}/`} class:list={['capitem', { on: i === 0 }]}>
+              <span class="label">{pad(w.data.number)}</span> <span>{w.data.title}</span> <span class="muted">{w.data.year}</span>
+            </a>
+          ))}
+        </p>
+        <div class="dots" role="group" aria-label="Choose image">
+          {slides.map((w, i) => (
+            <button type="button" class:list={['dot', { on: i === 0 }]} aria-label={`Show ${w.data.title}`} data-i={i}><i></i></button>
+          ))}
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section class="pad intro">
-    <p class="label">About</p>
-    <p class="big">{site.tagline}</p>
+  <!-- Statement -->
+  <section class="pad grid12 statement">
+    <p class="label side" data-reveal>Practice</p>
+    <p class="big text" data-reveal>{site.tagline}</p>
   </section>
 
-  <section class="pad">
-    <p class="label head">Index of works</p>
-    <div class="index">
+  <!-- Table of contents. On desktop a preview image follows the cursor. -->
+  <section class="pad contents">
+    <div class="grid12 thead" data-reveal>
+      <p class="label c-num">No.</p>
+      <p class="label c-title">Contents</p>
+      <p class="label c-type">Category</p>
+      <p class="label c-year">Year</p>
+    </div>
+    <ol class="toc">
       {works.map((w) => (
-        <a href={`/works/${w.id}/`} class="tile">
-          <Image src={w.data.cover} alt="" width={480} />
-          <span><span class="label">{pad(w.data.number)}</span> {w.data.title}</span>
-        </a>
+        <li data-reveal>
+          <a href={`/works/${w.id}/`} class="grid12 row">
+            <span class="label c-num">{pad(w.data.number)}</span>
+            <span class="c-title">{w.data.title}</span>
+            <span class="c-type muted">{w.data.type}</span>
+            <span class="label c-year">{w.data.year}</span>
+            <span class="peek" aria-hidden="true"><Image src={w.data.cover} alt="" width={520} loading="lazy" /></span>
+          </a>
+        </li>
       ))}
-    </div>
+    </ol>
+    <p class="all"><a href="/works/" class="caps line-link">View all works</a></p>
   </section>
 </Base>
 
 <script>
+  // Slideshow: slow cross-fade every 6.5 seconds, dots to choose
   const slides = [...document.querySelectorAll<HTMLElement>('.slide')];
-  if (slides.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let i = 0;
-    setInterval(() => {
-      slides[i].classList.remove('on');
-      i = (i + 1) % slides.length;
-      slides[i].classList.add('on');
-    }, 5000);
+  const caps = [...document.querySelectorAll<HTMLElement>('.capitem')];
+  const dots = [...document.querySelectorAll<HTMLButtonElement>('.dot')];
+  let i = 0;
+  let timer: number | undefined;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(n: number) {
+    [slides, caps, dots].forEach((set) => set[i]?.classList.remove('on'));
+    slides[i]?.setAttribute('aria-hidden', 'true'); slides[i]?.setAttribute('tabindex', '-1');
+    i = (n + slides.length) % slides.length;
+    [slides, caps, dots].forEach((set) => set[i]?.classList.add('on'));
+    slides[i]?.removeAttribute('aria-hidden'); slides[i]?.removeAttribute('tabindex');
+  }
+  function start() { if (!reduce && slides.length > 1) timer = window.setInterval(() => show(i + 1), 6500); }
+  dots.forEach((d) => d.addEventListener('click', () => { clearInterval(timer); show(Number(d.dataset.i)); start(); }));
+  start();
+
+  // Contents: preview image follows the cursor (mouse only)
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('.row').forEach((row) => {
+      const peek = row.querySelector<HTMLElement>('.peek')!;
+      row.addEventListener('mousemove', (e) => {
+        const r = row.getBoundingClientRect();
+        peek.style.transform = `translate(${e.clientX - r.left + 28}px, ${e.clientY - r.top - 90}px)`;
+      });
+    });
   }
 </script>
 
 <style>
-  .slides { position: relative; height: calc(100svh - 140px); min-height: 360px; max-height: 920px; background: var(--color-tile); }
-  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; pointer-events: none; }
+  /* ---- Cover ---- */
+  .cover { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--color-bg2); }
+  .slides, .slide, .shade { position: absolute; inset: 0; }
+  .slide { opacity: 0; transition: opacity 1.8s var(--ease); pointer-events: none; }
   .slide.on { opacity: 1; pointer-events: auto; }
-  .slide :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .cap { position: absolute; left: 0; bottom: -2.1em; display: flex; gap: 12px; align-items: baseline; }
-  .tick { position: absolute; z-index: 2; width: 14px; height: 14px; border-color: var(--color-text); border-style: solid; border-width: 0; pointer-events: none; }
-  .tl { top: -8px; left: -8px; border-top-width: 1px; border-left-width: 1px; }
-  .tr { top: -8px; right: -8px; border-top-width: 1px; border-right-width: 1px; }
-  .bl { bottom: -8px; left: -8px; border-bottom-width: 1px; border-left-width: 1px; }
-  .br { bottom: -8px; right: -8px; border-bottom-width: 1px; border-right-width: 1px; }
-  .stage { padding-top: 22px; }
-  .head { margin-bottom: 14px; padding-top: 12px; border-top: 1px solid var(--color-line); }
-  .slide:hover { text-decoration: none; }
-  .intro { margin: 6rem 0 5rem; max-width: 980px; display: grid; gap: 14px; }
-  .index { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 28px var(--gutter); }
-  .tile { display: flex; flex-direction: column; gap: 8px; }
-  .tile :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-tile); filter: grayscale(0.35) brightness(0.92); transition: filter 0.4s ease; }
-  .tile:hover { text-decoration: none; }
-  .tile:hover :global(img) { filter: none; }
+  .slide :global(img) { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 9s linear; }
+  .slide.on :global(img) { transform: scale(1); }
+  .shade { pointer-events: none; background:
+      linear-gradient(to top, rgba(17,17,16,0.94) 0%, rgba(17,17,16,0.7) 30%, rgba(17,17,16,0.15) 62%, rgba(17,17,16,0) 75%),
+      linear-gradient(to bottom, rgba(17,17,16,0.75) 0%, rgba(17,17,16,0) 22%); }
+  .plate { position: absolute; inset: auto 0 0 0; padding-bottom: clamp(24px, 4vw, 48px); align-items: end; row-gap: 28px; pointer-events: none; }
+  .plate a, .plate button { pointer-events: auto; }
+  .title { grid-column: 1 / span 7; display: grid; gap: 18px; }
+  .title .label { color: rgba(234,232,226,0.78); }
+  .meta { grid-column: 9 / span 4; margin: 0; display: grid; border-top: 1px solid rgba(234,232,226,0.25); }
+  .meta > div { display: grid; grid-template-columns: 7.5rem 1fr; padding: 9px 0; border-bottom: 1px solid rgba(234,232,226,0.25); font-size: 13px; }
+  .meta dt { color: rgba(234,232,226,0.6); }
+  .meta dd { margin: 0; }
+  .now { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding-top: 18px; border-top: 1px solid rgba(234,232,226,0.25); }
+  .cap { position: relative; margin: 0; height: 1.6em; flex: 1; }
+  .capitem { position: absolute; left: 0; top: 0; display: flex; gap: 12px; align-items: baseline; white-space: nowrap; opacity: 0; transform: translateY(6px); transition: opacity 1s var(--ease), transform 1s var(--ease); pointer-events: none !important; font-size: 13px; }
+  .capitem.on { opacity: 1; transform: none; pointer-events: auto !important; }
+  .capitem .label { color: rgba(234,232,226,0.7); }
+  .dots { display: flex; gap: 6px; }
+  .dot { background: none; border: 0; padding: 10px 0; cursor: pointer; width: 34px; }
+  .dot i { display: block; height: 1px; background: rgba(234,232,226,0.3); transition: background 0.8s var(--ease); }
+  .dot.on i, .dot:hover i { background: var(--color-text); }
+
+  /* ---- Statement ---- */
+  .statement { padding-top: clamp(6rem, 14vw, 13rem); padding-bottom: clamp(5rem, 11vw, 10rem); align-items: start; }
+  .side { grid-column: 1 / span 3; padding-top: 0.9em; }
+  .text { grid-column: 4 / span 8; margin: 0; text-wrap: balance; }
+
+  /* ---- Contents ---- */
+  .thead { padding-bottom: 14px; border-bottom: 1px solid var(--color-line); }
+  .thead p { margin: 0; }
+  .thead .c-title { font-size: 11px; letter-spacing: 0.06em; font-weight: 400; }
+  .toc { list-style: none; margin: 0; padding: 0; }
+  .toc li { border-bottom: 1px solid var(--color-line); }
+  .row { position: relative; padding: 20px 0; align-items: baseline; transition: color 0.6s var(--ease); }
+  .c-num { grid-column: 1 / span 1; }
+  .c-title { grid-column: 2 / span 5; font-size: clamp(17px, 1.6vw, 22px); letter-spacing: -0.01em; font-weight: 300; transition: transform 0.8s var(--ease); }
+  .c-type { grid-column: 7 / span 4; font-size: 13px; }
+  .c-year { grid-column: 11 / span 2; text-align: right; }
+  .toc:hover .row { color: var(--color-muted); }
+  .toc .row:hover { color: var(--color-text); }
+  .row:hover .c-title { transform: translateX(10px); }
+  .peek { position: absolute; left: 0; top: 0; width: 240px; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.5s var(--ease); will-change: transform; }
+  .peek :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-bg2); }
+  .row:hover .peek { opacity: 1; }
+  @media (hover: none), (pointer: coarse) { .peek { display: none; } }
+  .all { margin-top: 2.4rem; }
+
+  @media (max-width: 860px) {
+    .title { grid-column: 1 / -1; }
+    .meta { grid-column: 1 / -1; }
+    .side { grid-column: 1 / -1; padding: 0 0 1.2rem; }
+    .text { grid-column: 1 / -1; }
+    .c-num { grid-column: 1 / span 2; }
+    .c-title { grid-column: 3 / span 8; }
+    .c-type { display: none; }
+    .c-year { grid-column: 11 / span 2; }
+  }
+  @media (max-width: 560px) {
+    .meta { display: none; }
+    .dots { display: none; }
+  }
 </style>

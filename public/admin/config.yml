@@ -74,4 +74,5 @@ collections:
         file: src/data/about.md
         fields:
           - { label: "Heading", name: heading, widget: string }
+          - { label: "Large statement at the top", name: statement, widget: text, required: false }
           - { label: "About text", name: body, widget: markdown }
